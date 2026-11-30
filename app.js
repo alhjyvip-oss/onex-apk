@@ -2,6 +2,7 @@ const STORAGE_KEY = "onex_mvp_state_v1";
 const SUPABASE_URL = "https://rjrfhgccrjrnicaplnfu.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_pkIY23QadFHUsBZg4fXR4w_w-TUAXqq";
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
 const defaultState = {
   loggedIn: false,
   user: {
@@ -73,6 +74,10 @@ function showView(viewId) {
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.target === viewId);
   });
+
+  if (viewId === "view-admin") {
+    renderAdminRooms();
+  }
 }
 
 function renderAll() {
@@ -108,6 +113,7 @@ function renderAll() {
   renderChat();
   renderMusic();
   renderGameStats();
+  renderAdminRooms();
 }
 
 function renderRooms() {
@@ -128,6 +134,41 @@ function renderRooms() {
       state.selectedMics = [];
       saveState();
       renderRoomStage();
+    });
+    container.appendChild(item);
+  });
+}
+
+function renderAdminRooms() {
+  const container = document.getElementById("admin-rooms-list");
+  if (!container) return;
+  container.innerHTML = "";
+
+  if (!state.rooms.length) {
+    container.innerHTML = `<div class="card-sub">لا توجد غرف حالياً.</div>`;
+    return;
+  }
+
+  state.rooms.forEach((room, idx) => {
+    const item = document.createElement("div");
+    item.className = "list-item";
+    item.innerHTML = `
+      <div>
+        <div class="card-title">${room.title}</div>
+        <div class="card-sub">المضيف: ${room.host} • ID: ${room.id}</div>
+      </div>
+      <button class="btn-danger-sm">حذف</button>
+    `;
+    item.querySelector("button").addEventListener("click", () => {
+      if (state.activeRoom && state.activeRoom.id === room.id) {
+        state.activeRoom = null;
+        state.selectedMics = [];
+      }
+      state.rooms.splice(idx, 1);
+      saveState();
+      renderRooms();
+      renderRoomStage();
+      renderAdminRooms();
     });
     container.appendChild(item);
   });
@@ -291,10 +332,89 @@ document.querySelectorAll("[data-jump]").forEach(el => {
       game: "view-game",
       music: "view-music",
       messages: "view-messages",
-      rooms: "view-rooms"
+      rooms: "view-rooms",
+      profile: "view-profile",
+      admin: "view-admin"
     };
     if (map[el.dataset.jump]) showView(map[el.dataset.jump]);
   });
+});
+
+document.getElementById("open-admin-btn").addEventListener("click", () => {
+  showView("view-admin");
+});
+
+document.getElementById("admin-add-points-btn").addEventListener("click", () => {
+  const targetId = document.getElementById("admin-target-id").value.trim() || state.user.id;
+  const amt = Number(document.getElementById("admin-points-amount").value);
+  const statusEl = document.getElementById("admin-points-status");
+
+  if (!amt || isNaN(amt)) {
+    statusEl.style.color = "#fca5a5";
+    statusEl.textContent = "أدخل عدد نقاط صحيح.";
+    return;
+  }
+
+  state.user.balance = Number(state.user.balance || 0) + amt;
+  state.transactions.unshift({
+    label: `شحن أدمن إلى ID: ${targetId}`,
+    amount: `${amt >= 0 ? "+" : ""}${formatNum(amt)}`
+  });
+  statusEl.style.color = "#22c55e";
+  statusEl.textContent = `تمت إضافة ${formatNum(amt)} نقطة إلى ID: ${targetId}.`;
+  saveState();
+  renderAll();
+});
+
+document.getElementById("admin-set-points-btn").addEventListener("click", () => {
+  const targetId = document.getElementById("admin-target-id").value.trim() || state.user.id;
+  const amt = Number(document.getElementById("admin-points-amount").value);
+  const statusEl = document.getElementById("admin-points-status");
+
+  if (isNaN(amt) || amt < 0) {
+    statusEl.style.color = "#fca5a5";
+    statusEl.textContent = "أدخل رصيداً صفرياً أو موجباً صحيحاً.";
+    return;
+  }
+
+  state.user.balance = amt;
+  state.transactions.unshift({
+    label: `تعيين رصيد أدمن لـ ID: ${targetId}`,
+    amount: formatNum(amt)
+  });
+  statusEl.style.color = "#22c55e";
+  statusEl.textContent = `تم تعيين الرصيد إلى ${formatNum(amt)} نقطة لـ ID: ${targetId}.`;
+  saveState();
+  renderAll();
+});
+
+document.getElementById("admin-add-room-btn").addEventListener("click", () => {
+  const title = document.getElementById("admin-room-title").value.trim();
+  const host = document.getElementById("admin-room-host").value.trim() || state.user.name;
+  const id = document.getElementById("admin-room-id").value.trim() || String(Math.floor(10000 + Math.random() * 89999));
+  const statusEl = document.getElementById("admin-room-status");
+
+  if (!title) {
+    statusEl.style.color = "#fca5a5";
+    statusEl.textContent = "اكتب اسم الغرفة أولاً.";
+    return;
+  }
+
+  state.rooms.unshift({
+    id,
+    title,
+    host,
+    listeners: 1,
+    mics: 8
+  });
+
+  document.getElementById("admin-room-title").value = "";
+  document.getElementById("admin-room-id").value = "";
+  statusEl.style.color = "#22c55e";
+  statusEl.textContent = `تمت إضافة غرفة "${title}" بنجاح.`;
+  saveState();
+  renderRooms();
+  renderAdminRooms();
 });
 
 document.getElementById("claim-reward-btn").addEventListener("click", () => {
