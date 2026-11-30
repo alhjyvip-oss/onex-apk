@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ONEX — تطبيق التفاعل والغرف الصوتية</title>
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div id="app" class="phone-frame">
@@ -32,7 +33,7 @@
         </div>
 
         <button id="login-btn" class="btn-primary full-width">دخول إلى التطبيق</button>
-        <p class="hint-text">نسخة أولية تجريبية — سيتم ربط المصادقة بقاعدة البيانات في الخطوة القادمة.</p>
+        <p class="hint-text">نسخة أولية — سيتم ربط الجداول والمزامنة السحابية خطوة بخطوة.</p>
       </div>
     </section>
 
@@ -64,7 +65,6 @@
             <span class="badge-gold">مباشر</span>
           </div>
 
-          <!-- بطاقة المكافأة والخدمات السريعة -->
           <div class="card highlight-card">
             <div class="row-between">
               <div>
@@ -82,11 +82,9 @@
             <button class="quick-btn" data-jump="messages">الرسائل الخاصة</button>
           </div>
 
-          <!-- قائمة الغرف الصوتية -->
           <h3 class="sub-heading">الغرف النشطة</h3>
           <div id="rooms-list" class="stack-list"></div>
 
-          <!-- غرفة صوتية تفاعلية نشطة -->
           <div id="active-room-panel" class="card room-stage hidden">
             <div class="row-between">
               <div>
@@ -115,7 +113,6 @@
             <div class="wallet-amount" id="wallet-balance">430,512,747,784</div>
           </div>
 
-          <!-- تحويل النقاط -->
           <div class="card">
             <div class="card-title">تحويل النقاط عبر ID</div>
             <div class="input-group">
@@ -130,13 +127,11 @@
             <div id="transfer-status" class="status-msg"></div>
           </div>
 
-          <!-- الوكلاء المعتمدون -->
           <div class="card">
             <div class="card-title">الوكلاء المعتمدون</div>
             <div id="agents-list" class="stack-list"></div>
           </div>
 
-          <!-- سجل المعاملات -->
           <div class="card">
             <div class="card-title">سجل المعاملات</div>
             <div id="tx-list" class="stack-list"></div>
@@ -150,7 +145,6 @@
             <span class="badge-gold">المجتمع</span>
           </div>
 
-          <!-- إضافة منشور -->
           <div class="card">
             <div class="card-title">شارك لحظتك</div>
             <div class="input-group">
@@ -213,6 +207,57 @@
           </div>
         </section>
 
+        <!-- قسم فرعي: لوحة الأدمن -->
+        <section id="view-admin" class="view">
+          <div class="section-header">
+            <h2>لوحة تحكم الأدمن</h2>
+            <button class="btn-ghost" data-jump="profile">رجوع</button>
+          </div>
+
+          <!-- شحن أو تعديل رصيد -->
+          <div class="card">
+            <div class="card-title">إدارة رصيد النقاط</div>
+            <div class="input-group">
+              <label for="admin-target-id">ID الحساب المستهدف (اتركه لحسابك الحالي أو اكتب ID)</label>
+              <input id="admin-target-id" type="text" placeholder="مثال: 10500" />
+            </div>
+            <div class="input-group">
+              <label for="admin-points-amount">عدد النقاط</label>
+              <input id="admin-points-amount" type="number" placeholder="مثال: 50000" />
+            </div>
+            <div class="stage-controls">
+              <button id="admin-add-points-btn" class="btn-gold">إضافة نقاط</button>
+              <button id="admin-set-points-btn" class="btn-secondary">تعيين الرصيد مباشرة</button>
+            </div>
+            <div id="admin-points-status" class="status-msg"></div>
+          </div>
+
+          <!-- إضافة غرفة صوتية جديدة -->
+          <div class="card">
+            <div class="card-title">إضافة غرفة صوتية جديدة</div>
+            <div class="input-group">
+              <label for="admin-room-title">اسم الغرفة</label>
+              <input id="admin-room-title" type="text" placeholder="مثال: سهرة شباب ONEX" />
+            </div>
+            <div class="input-group">
+              <label for="admin-room-host">اسم المضيف</label>
+              <input id="admin-room-host" type="text" placeholder="مثال: داحم" />
+            </div>
+            <div class="input-group">
+              <label for="admin-room-id">رقم الغرفة (ID)</label>
+              <input id="admin-room-id" type="text" placeholder="مثال: 50500" />
+            </div>
+            <button id="admin-add-room-btn" class="btn-primary full-width">إضافة الغرفة</button>
+            <div id="admin-room-status" class="status-msg"></div>
+          </div>
+
+          <!-- إدارة الغرف الحالية -->
+          <div class="card">
+            <div class="card-title">الغرف الحالية (حذف أو إدارة)</div>
+            <div id="admin-rooms-list" class="stack-list"></div>
+          </div>
+        </section>
+
         <!-- القسم 4: الملف الشخصي -->
         <section id="view-profile" class="view">
           <div class="section-header">
@@ -237,6 +282,9 @@
                 <strong>VIP 1</strong>
                 <span>العضوية</span>
               </div>
+            </div>
+            <div style="margin-top: 12px;">
+              <button id="open-admin-btn" class="btn-gold full-width">فتح لوحة الأدمن</button>
             </div>
           </div>
 
