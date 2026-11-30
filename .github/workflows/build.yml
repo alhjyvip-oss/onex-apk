@@ -26,7 +26,7 @@ jobs:
           SDKMANAGER=$(find "$ANDROID_SDK_ROOT/cmdline-tools" -name "sdkmanager" 2>/dev/null | head -n 1)
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null 2>&1 || true
-            yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
+            yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
           fi
 
           mkdir -p android_app/app/src/main/java/com/onex/app
@@ -35,6 +35,8 @@ jobs:
           mkdir -p android_app/app/src/main/assets
 
           cp index.html app.js styles.css android_app/app/src/main/assets/
+
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android_app/local.properties
 
           cat << 'EOF' > android_app/settings.gradle
           rootProject.name = "ONEX"
@@ -48,7 +50,7 @@ jobs:
                   mavenCentral()
               }
               dependencies {
-                  classpath 'com.android.tools.build:gradle:8.2.2'
+                  classpath 'com.android.tools.build:gradle:8.1.4'
               }
           }
           allprojects {
@@ -77,6 +79,10 @@ jobs:
                   release {
                       minifyEnabled false
                   }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
               }
           }
           dependencies {
@@ -157,10 +163,10 @@ jobs:
           }
           EOF
 
-          GRADLE_ZIP="gradle-8.5-bin.zip"
+          GRADLE_ZIP="gradle-8.4-bin.zip"
           curl -fsSL "https://services.gradle.org/distributions/${GRADLE_ZIP}" -o "/tmp/${GRADLE_ZIP}"
           unzip -q "/tmp/${GRADLE_ZIP}" -d /tmp/gradle
-          /tmp/gradle/gradle-8.5/bin/gradle -p android_app assembleDebug --no-daemon
+          /tmp/gradle/gradle-8.4/bin/gradle -p android_app assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
