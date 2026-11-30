@@ -40,6 +40,11 @@ jobs:
 
           echo "sdk.dir=$ANDROID_SDK_ROOT" > android_app/local.properties
 
+          cat << 'EOF' > android_app/gradle.properties
+          android.useAndroidX=true
+          android.nonTransitiveRClass=false
+          EOF
+
           cat << 'EOF' > android_app/settings.gradle
           rootProject.name = "ONEX"
           include ':app'
