@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ONEX — تطبيق التفاعل والغرف الصوتية</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="phone-frame">
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <section id="auth-screen" class="screen active">
+      <div class="auth-card">
+        <div class="brand-badge">ONEX</div>
+        <h1>مرحباً بك في عالمك التفاعلي</h1>
+        <p class="subtitle">سجّل دخولك للوصول إلى الغرف الصوتية، المحفظة، والألعاب</p>
+
+        <div class="input-group">
+          <label for="login-id">معرّف المستخدم (ID) أو البريد الإلكتروني</label>
+          <input id="login-id" type="text" placeholder="مثال: 10500 أو user@onex.app" value="10500" />
+        </div>
+
+        <div class="input-group">
+          <label for="login-name">الاسم الظاهر</label>
+          <input id="login-name" type="text" placeholder="اكتب اسمك" value="حسين الموسوي" />
+        </div>
+
+        <div class="input-group">
+          <label for="login-pass">كلمة المرور</label>
+          <input id="login-pass" type="password" placeholder="••••••••" value="123456" />
+        </div>
+
+        <button id="login-btn" class="btn-primary full-width">دخول إلى التطبيق</button>
+        <p class="hint-text">نسخة أولية تجريبية — سيتم ربط المصادقة بقاعدة البيانات في الخطوة القادمة.</p>
+      </div>
+    </section>
+
+    <!-- 2. غلاف التطبيق الرئيسي بعد الدخول -->
+    <main id="main-shell" class="main-shell hidden">
+
+      <!-- الشريط العلوي -->
+      <header class="top-bar">
+        <div class="user-mini">
+          <div class="avatar-sm" id="top-avatar">ح</div>
+          <div>
+            <div class="top-name" id="top-username">حسين الموسوي</div>
+            <div class="top-id" id="top-userid">ID: 10500</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="balance-pill" id="top-balance">430,512,747,784</span>
+          <button id="logout-btn" class="btn-ghost" title="تسجيل خروج">خروج</button>
+        </div>
+      </header>
+
+      <!-- حاوية الأقسام -->
+      <div class="views-container">
+
+        <!-- القسم 1: الرئيسية والغرف الصوتية -->
+        <section id="view-rooms" class="view active">
+          <div class="section-header">
+            <h2>صوتك، عالمك — الغرف الصوتية</h2>
+            <span class="badge-gold">مباشر</span>
+          </div>
+
+          <!-- بطاقة المكافأة والخدمات السريعة -->
+          <div class="card highlight-card">
+            <div class="row-between">
+              <div>
+                <div class="card-title">مكافأة يومية جاهزة</div>
+                <div class="card-sub">احصل على نقاط إضافية لدعم الرومات والألعاب</div>
+              </div>
+              <button id="claim-reward-btn" class="btn-gold">استلام +5,000</button>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <button class="quick-btn" data-jump="wallet">محفظتي</button>
+            <button class="quick-btn" data-jump="game">لعبة فزعة</button>
+            <button class="quick-btn" data-jump="music">موسيقى الروم</button>
+            <button class="quick-btn" data-jump="messages">الرسائل الخاصة</button>
+          </div>
+
+          <!-- قائمة الغرف الصوتية -->
+          <h3 class="sub-heading">الغرف النشطة</h3>
+          <div id="rooms-list" class="stack-list"></div>
+
+          <!-- غرفة صوتية تفاعلية نشطة -->
+          <div id="active-room-panel" class="card room-stage hidden">
+            <div class="row-between">
+              <div>
+                <div class="card-title" id="stage-room-title">غرفة صوتية</div>
+                <div class="card-sub" id="stage-room-meta">ID: 10800 • 8 مايكات</div>
+              </div>
+              <button id="leave-room-btn" class="btn-danger-sm">مغادرة</button>
+            </div>
+            <div id="mics-grid" class="mics-grid"></div>
+            <div class="stage-controls">
+              <button id="send-gift-btn" class="btn-gold">إرسال هدية (-500)</button>
+              <button data-jump="music" class="btn-secondary">تحكم بالموسيقى</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- القسم 2: المحفظة وتحويل النقاط والوكلاء -->
+        <section id="view-wallet" class="view">
+          <div class="section-header">
+            <h2>محفظتي وتحويل النقاط</h2>
+            <span class="badge-gold">ONEX WALLET</span>
+          </div>
+
+          <div class="card wallet-hero">
+            <div class="card-sub">الرصيد الحالي (عملة / نقاط)</div>
+            <div class="wallet-amount" id="wallet-balance">430,512,747,784</div>
+          </div>
+
+          <!-- تحويل النقاط -->
+          <div class="card">
+            <div class="card-title">تحويل النقاط عبر ID</div>
+            <div class="input-group">
+              <label for="transfer-to-id">ONEX ID المستلم</label>
+              <input id="transfer-to-id" type="text" placeholder="مثال: 20990" />
+            </div>
+            <div class="input-group">
+              <label for="transfer-amount">عدد النقاط</label>
+              <input id="transfer-amount" type="number" min="1" placeholder="مثال: 1000" />
+            </div>
+            <button id="transfer-btn" class="btn-primary full-width">تنفيذ التحويل</button>
+            <div id="transfer-status" class="status-msg"></div>
+          </div>
+
+          <!-- الوكلاء المعتمدون -->
+          <div class="card">
+            <div class="card-title">الوكلاء المعتمدون</div>
+            <div id="agents-list" class="stack-list"></div>
+          </div>
+
+          <!-- سجل المعاملات -->
+          <div class="card">
+            <div class="card-title">سجل المعاملات</div>
+            <div id="tx-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- القسم 3: المنشورات والرسائل واللعبة والموسيقى -->
+        <section id="view-social" class="view">
+          <div class="section-header">
+            <h2>المنشورات والتفاعل</h2>
+            <span class="badge-gold">المجتمع</span>
+          </div>
+
+          <!-- إضافة منشور -->
+          <div class="card">
+            <div class="card-title">شارك لحظتك</div>
+            <div class="input-group">
+              <textarea id="post-input" rows="2" placeholder="اكتب منشوراً أو فكرة..."></textarea>
+            </div>
+            <button id="add-post-btn" class="btn-gold">نشر الآن</button>
+          </div>
+
+          <div id="posts-list" class="stack-list"></div>
+        </section>
+
+        <!-- قسم فرعي: الرسائل الخاصة -->
+        <section id="view-messages" class="view">
+          <div class="section-header">
+            <h2>الرسائل الخاصة</h2>
+            <button class="btn-ghost" data-jump="rooms">رجوع</button>
+          </div>
+          <div class="card">
+            <div class="card-title">محادثة مباشرة — محمد (ID: 113711)</div>
+            <div id="chat-box" class="chat-box"></div>
+            <div class="chat-form">
+              <input id="chat-input" type="text" placeholder="اكتب رسالتك..." />
+              <button id="send-msg-btn" class="btn-primary">إرسال</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- قسم فرعي: لعبة فزعة -->
+        <section id="view-game" class="view">
+          <div class="section-header">
+            <h2>لعبة فزعة — الأسرع يفوز</h2>
+            <button class="btn-ghost" data-jump="rooms">رجوع</button>
+          </div>
+          <div class="card game-card">
+            <div class="card-sub">اضغط على الهدف بأسرع وقت لكسب النقاط</div>
+            <div class="game-stats">
+              <span>النقاط المكتسبة: <strong id="game-score">0</strong></span>
+              <span>الجولة: <strong id="game-round">0 / 3</strong></span>
+            </div>
+            <div id="game-arena" class="game-arena">
+              <button id="game-start-btn" class="btn-gold">ابدأ التحدي</button>
+              <button id="game-target-btn" class="game-target hidden">اضغط هنا!</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- قسم فرعي: موسيقى الروم -->
+        <section id="view-music" class="view">
+          <div class="section-header">
+            <h2>موسيقى الروم</h2>
+            <button class="btn-ghost" data-jump="rooms">رجوع</button>
+          </div>
+          <div class="card">
+            <div class="card-title" id="now-playing-title">لا يوجد مقطع قيد التشغيل</div>
+            <div class="card-sub" id="now-playing-sub">اختر مقطعاً من القائمة لتشغيله في الغرفة</div>
+            <div class="stage-controls">
+              <button id="toggle-play-btn" class="btn-primary">تشغيل / إيقاف</button>
+            </div>
+            <div id="tracks-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- القسم 4: الملف الشخصي -->
+        <section id="view-profile" class="view">
+          <div class="section-header">
+            <h2>الملف الشخصي</h2>
+            <span class="badge-gold">هويتك</span>
+          </div>
+
+          <div class="card profile-card">
+            <div class="avatar-lg" id="profile-avatar">ح</div>
+            <h3 id="profile-name">حسين الموسوي</h3>
+            <p class="card-sub" id="profile-id">ONEX ID: 10500 • المستوى 1</p>
+            <div class="stats-row">
+              <div class="stat-box">
+                <strong>12</strong>
+                <span>متابع</span>
+              </div>
+              <div class="stat-box">
+                <strong>28</strong>
+                <span>متابَع</span>
+              </div>
+              <div class="stat-box">
+                <strong>VIP 1</strong>
+                <span>العضوية</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">تعديل الملف الشخصي</div>
+            <div class="input-group">
+              <label for="edit-bio">النبذة التعريفية</label>
+              <input id="edit-bio" type="text" placeholder="اكتب نبذة عنك..." value="أهلاً بكم في عالم ONEX الصوتي" />
+            </div>
+            <button id="save-profile-btn" class="btn-primary full-width">حفظ التعديلات</button>
+            <div id="profile-status" class="status-msg"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- شريط التنقل السفلي -->
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-target="view-rooms">الرومات</button>
+        <button class="nav-btn" data-target="view-wallet">المحفظة</button>
+        <button class="nav-btn" data-target="view-social">المنشورات</button>
+        <button class="nav-btn" data-target="view-profile">حسابي</button>
+      </nav>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
